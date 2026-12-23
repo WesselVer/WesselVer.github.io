@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="nl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pianostemmer</title>
+<meta name="claude:search" content="Pianostemmer in het Nederlands: een tuner die via de microfoon elke pianotoets herkent en met een grote pijl toont of je de stempen naar rechts (hoger) of links (lager) draait. Een overzicht van alle 88 toetsen onthoudt welke tonen afwijken. Crème achtergrond, zware kapitalen en liquid glass. Piano tuner, stemapparaat, tuning app.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Stemmer">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f4efd8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" sizes="180x180" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap">
+<style>
+:root{color-scheme:light dark;--paper:light-dark(#f4efd8,#15130f);--ink:light-dark(#1c1a16,#f4efd8);--ink-muted:light-dark(#5e584a,#ada590);--plum:light-dark(#8b438b,#d79be0);--green:#79ba58;--orange:#e8883c;--blue:#469bd7;--on-color:#1c1a16;
+--green-text:light-dark(#426d2d,#79ba58);--orange-text:light-dark(#974d12,#e8883c);--blue-text:light-dark(#21689b,#469bd7);--line:light-dark(#1c1a1624,#f3eedb24);
+--glass-fill:light-dark(#ffffff6b,#ffffff14);--glass-edge:light-dark(#ffffffc7,#ffffff33);--glass-sheen:light-dark(#ffffff99,#ffffff1a);--glass-strong:light-dark(#ffffffb8,#28251fcc);
+--glass-shadow:inset 0 1px 0 light-dark(#ffffffd9,#ffffff38),inset 0 -1px 0 light-dark(#1c1a160f,#0000004d),0 10px 30px light-dark(#1c1a161f,#00000073)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 17px/1.5 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,.big,.kick{margin:0;font-weight:800;text-transform:uppercase;font-variation-settings:'wdth' 110}
+h2{font-size:32px;line-height:1;letter-spacing:-.015em}.kick{font-size:18px;line-height:1.15;color:var(--plum)}p{margin:0}
+.glass{position:relative;isolation:isolate;background:var(--glass-fill);-webkit-backdrop-filter:blur(18px) saturate(170%);backdrop-filter:blur(18px) saturate(170%);border:1px solid var(--glass-edge);box-shadow:var(--glass-shadow)}
+button{font:600 15px/1 Archivo,"Helvetica Neue",Arial,sans-serif;color:var(--ink);min-height:44px;padding:0 18px;border:1px solid transparent;border-radius:99px;background:none;cursor:pointer;touch-action:manipulation}
+button:active{transform:scale(.97)}button:disabled{opacity:.5}button:focus-visible{outline:2px solid var(--plum);outline-offset:2px}
+.solid,[aria-pressed=true]{background:var(--ink)!important;color:var(--paper)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.stage{position:relative;overflow:hidden;background:linear-gradient(var(--paper),#0000 70px),radial-gradient(circle at 8% 8%,light-dark(#8c41928c,#8c419252),#0000 46%),radial-gradient(circle at 96% 38%,light-dark(#469bd780,#469bd740),#0000 40%),radial-gradient(circle at 82% 96%,light-dark(#f2bb4ba6,#f2bb4b3d),#0000 48%),radial-gradient(circle at 6% 84%,light-dark(#e8883c80,#e8883c38),#0000 38%)}
+.in{max-width:560px;margin:auto;padding:20px}
+h1{font-size:18px;line-height:1;margin-bottom:14px}
+#main{border-radius:28px;padding:22px 20px 20px;text-align:center}
+#big{font-size:clamp(36px,11vw,56px);line-height:.98;letter-spacing:-.02em;min-height:1.96em;display:grid;align-content:center;margin-top:6px;text-wrap:balance}
+#sub{min-height:3em;margin-bottom:12px;color:var(--ink);text-wrap:balance}
+#pin{display:block;width:min(58vw,230px);margin:4px auto 8px;overflow:visible}
+#arc{fill:none;stroke:var(--c);stroke-width:15;stroke-linecap:round}#tip{fill:var(--c)}
+#lever{transform-origin:100px 100px;transition:transform .3s}
+[data-s=r]{--c:var(--orange)}[data-s=l]{--c:var(--blue)}[data-s=ok]{--c:var(--green)}
+[data-s=r] #lever{animation:r 1.4s ease-in-out infinite}[data-s=l] #lever{animation:l 1.4s ease-in-out infinite}
+@keyframes r{50%{transform:rotate(9deg)}}@keyframes l{50%{transform:rotate(-9deg)}}
+#arrow,#ring{display:none}[data-s=r] #arrow,[data-s=l] #arrow{display:block}[data-s=l] #arrow{transform:translate(200px) scale(-1,1)}[data-s=ok] #ring{display:block}
+#ring{fill:none;stroke:var(--green);stroke-width:15}
+.meter{position:relative;height:28px;border-radius:99px;background:var(--glass-strong);overflow:hidden}
+#zone{position:absolute;inset:0 auto;background:var(--green)}#dot{position:absolute;top:3px;width:8px;height:22px;margin-left:-4px;border-radius:9px;background:var(--ink);transition:left .15s}
+.ends{display:flex;justify-content:space-between;font-size:13px;font-weight:500;color:var(--ink-muted);margin:6px 4px 16px}
+.row{display:flex;gap:8px;justify-content:center}.row button{background:var(--glass-strong)}.row .n{width:48px;padding:0;font-size:22px;flex:none}#lock,#play{flex:1;padding:0 6px;white-space:nowrap}
+#go{width:100%;min-height:54px;font-size:17px;margin-top:12px}
+#nomic{border-radius:28px;padding:20px;margin-top:16px}#nomic b{font-size:20px;line-height:1.25;display:block;margin-bottom:6px}#nomic button{margin-top:12px;background:var(--glass-strong)}
+</style>
+<section class="stage"><div class="in">
+<h1>Pianostemmer</h1>
+<div class="glass" id="main" data-s="idle">
+<p class="kick" id="kick">Klaar om te luisteren</p>
+<div class="big" id="big" role="status">Sla een toets aan</div>
+<svg id="pin" viewBox="0 0 200 200" role="img" aria-label="Stempen van voren gezien, met de draairichting">
+<circle cx="100" cy="100" r="88" fill="none" stroke="var(--line)" stroke-width="15"/><circle id="ring" cx="100" cy="100" r="88"/>
+<g id="arrow"><path id="arc" d="M37.8 37.8A88 88 0 0 1 180 63"/><path id="tip" d="M157 74 201 53 192 101Z"/></g>
+<g id="lever"><rect x="89" y="22" width="22" height="78" rx="11" fill="var(--ink)"/><circle cx="100" cy="100" r="42" fill="var(--ink)"/><circle cx="100" cy="100" r="27" fill="var(--paper)"/><rect x="87" y="87" width="26" height="26" rx="4" fill="var(--ink)"/></g></svg>
+<p id="sub">De pijl laat straks zien welke kant de stempen op moet.</p>
+<div class="meter" aria-hidden="true"><i id="zone"></i><i id="dot" hidden></i></div>
+<div class="ends"><span>te laag</span><span>zuiver</span><span>te hoog</span></div>
+<div class="row"><button class="n" id="prev" aria-label="Halve toon lager">‹</button><button id="lock" aria-pressed="false">Auto</button><button id="play">Hoor toon</button><button class="n" id="next" aria-label="Halve toon hoger">›</button></div>
+<button class="solid" id="go">Start luisteren</button>
+</div>
+<div class="glass" id="nomic" hidden><b id="nt"></b><p id="np"></p></div>
+</div></section>
+<style>
+.wide{max-width:560px;margin:auto;padding:44px 20px 0}.wide h2{margin:6px 0 12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0 6px}.seg button{border-color:var(--line);padding:0 8px}
+small{display:block;font-size:14px;line-height:1.45;color:var(--ink-muted)}
+#grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;margin:16px 0 10px}
+#grid button,#grid span{min-height:38px;padding:0;border-radius:8px;font-size:13px;font-weight:600;letter-spacing:-.02em;border:1px solid var(--line);color:var(--ink-muted)}
+#grid span{min-height:0;border:0;text-align:center}#grid .x{background:var(--line)}
+#grid [data-s]{background:var(--c);color:var(--on-color);border-color:transparent}#grid .cur{outline:3px solid var(--ink);outline-offset:-1px}
+.key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:9px;background:var(--c);margin-right:6px}
+ol{margin:0;padding:0 0 44px;list-style:none}li{padding:14px 0;border-top:1px solid var(--line)}li b{display:block;font-size:20px;line-height:1.25}
+#wipe{border-color:var(--line)}
+</style>
+<section class="wide"><p class="kick" id="count">0 van 88 gemeten</p><h2>Wat moet bij</h2>
+<p>Speel eerst rustig alle toetsen langs, zonder te draaien. Alleen de gekleurde tonen buiten groen hoef je bij te werken.</p>
+<div id="grid"></div>
+<div class="key"><span data-s="r"><i></i>te laag: rechtsom</span><span data-s="l"><i></i>te hoog: linksom</span><span data-s="ok"><i></i>goed</span></div>
+<small>Getallen zijn cent: 100 cent is een halve toon. Tik op een vak om die toon vast te zetten.</small>
+<div class="seg"><button id="p440">A4 = 440 Hz</button><button id="pown">Volg mijn piano</button></div>
+<small id="phint"></small>
+<p style="margin-top:14px"><button id="wipe">Wis metingen</button></p></section>
+<section class="wide"><p class="kick">Per toon</p><h2>Zo werk je bij</h2><ol>
+<li><b>Demp tot je één snaar hoort</b>De meeste tonen hebben drie snaren, de bas één of twee. Klem een viltwig of dempstrip tussen de andere.</li>
+<li><b>Controleer de pen</b>Volg de snaar tot aan zijn pen. Beweegt de meter niet mee bij een klein rukje, stop dan: je zit op de verkeerde pen.</li>
+<li><b>Draai minder dan je denkt</b>De pijl geeft de richting, niet de afstand. Een paar cent is nauwelijks zichtbare beweging. Sla de toets na elk rukje opnieuw aan.</li>
+<li><b>Doe daarna de andere snaren</b>Haal de demping weg en stem ze één voor één gelijk, tot het zweven stopt.</li>
+<li><b>Voorkom schade</b>Gebruik een echte stemsleutel die strak past. Te ver aandraaien kan een snaar laten knappen, dus houd je gezicht uit de lijn van de snaar.</li>
+</ol></section>
+<script src="engine.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const NAMES = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const name = m => NAMES[m % 12] + (Math.floor(m / 12) - 1);
+const nl = (x, d = 0) => x.toFixed(d).replace('.', ',');
+const med = a => [...a].sort((x, y) => x - y)[a.length >> 1];
+const { N, analyse, target, stiff, part, cents, tol } = Engine;
+
+// got: gemeten afwijking per toets t.o.v. A4 = 440, offset: eigen stemhoogte in cent
+let got = {}, offset = 0, cur = null, lock = null, hist = [], cand = null, good = false;
+let ctx = null, stream = null, an = null, timer = 0, tone = null, wake = null, buf = new Float32Array(N), starting = false;
+try { const s = JSON.parse(localStorage.getItem('pianostemmer') || '{}'); got = s.got || {}; offset = s.offset || 0; } catch {}
+const save = () => { try { localStorage.setItem('pianostemmer', JSON.stringify({ got, offset })); } catch {} };
+const side = (c, m) => Math.abs(c) <= tol(m) ? 'ok' : c < 0 ? 'r' : 'l';
+
+function show(s, kick, big, sub, c) {
+  $('main').dataset.s = s; $('kick').textContent = kick;
+  if ($('big').textContent !== big) $('big').textContent = big;
+  $('sub').textContent = sub; $('dot').hidden = c == null;
+  if (c != null) $('dot').style.left = 50 + Math.max(-47, Math.min(47, c * 2)) + '%';
+  const t = tol(cur ?? 60); $('zone').style.left = 50 - t * 2 + '%'; $('zone').style.width = t * 4 + '%';
+}
+function wait() {
+  if (tone) return show('idle', name(cur), 'Luister', 'Zo hoort de toon te klinken. Hoor je niets? Zet je iPhone van stil af.');
+  if (!stream) return show('idle', lock ? name(lock) + ' staat vast' : 'Klaar om te luisteren', 'Sla een toets aan', 'Tik eerst op Start luisteren en leg je iPhone dicht bij de snaren.');
+  show('idle', lock ? name(lock) + ' staat vast' : 'Ik luister', lock ? 'Sla ' + name(lock) + ' aan' : 'Sla een toets aan', 'Speel één toon tegelijk en laat hem uitklinken.');
+}
+function verdict(c) {
+  const a = Math.abs(c), t = tol(cur);
+  good = a <= (good ? t + .6 : t);
+  const n = nl(a, a < 10 ? 1 : 0), k = `${name(cur)}: ${n} cent te ${c < 0 ? 'laag' : 'hoog'}`;
+  if (good) return show('ok', name(cur), 'Zuiver', 'Niet meer draaien. Door naar de volgende snaar.', c);
+  const how = a < 6 ? 'Een haartje maar.' : a < 16 ? 'Een heel klein stukje.' : a < 40 ? 'In kleine stapjes, steeds opnieuw aanslaan.' : 'Grote afwijking: controleer eerst of toets en pen kloppen.';
+  show(c < 0 ? 'r' : 'l', k, c < 0 ? 'Draai rechtsom' : 'Draai linksom', (c < 0 ? 'Met de klok mee: strakker, dus hoger. ' : 'Tegen de klok in: losser, dus lager. ') + how, c);
+}
+function grid() {
+  const cells = NAMES.map(n => `<span>${n}</span>`);
+  for (let m = 12; m < 120; m++) cells.push(m < 21 || m > 108 ? '<span></span>' : `<button data-m="${m}" class="${NAMES[m % 12][1] ? 'x' : ''}"></button>`);
+  $('grid').innerHTML = cells.join('');
+  paint();
+}
+function paint() {
+  const ks = Object.keys(got);
+  for (const b of $('grid').querySelectorAll('button')) {
+    const m = +b.dataset.m, has = m in got, c = has ? got[m] - offset : 0, r = Math.round(c);
+    b.classList.toggle('cur', m === cur);
+    has ? b.dataset.s = side(c, m) : delete b.dataset.s;
+    b.textContent = has ? (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r) : m % 12 === 0 ? Math.floor(m / 12) - 1 : '';
+    b.setAttribute('aria-label', name(m) + (has ? `, ${r} cent` : ', niet gemeten'));
+  }
+  const bad = ks.filter(m => side(got[m] - offset, +m) !== 'ok').length;
+  $('count').textContent = ks.length ? `${ks.length} van 88 gemeten: ${bad} bijwerken` : '0 van 88 gemeten';
+  const mid = own(), left = 8 - mid.length;
+  $('p440').setAttribute('aria-pressed', !offset); $('pown').setAttribute('aria-pressed', !!offset);
+  $('pown').disabled = !offset && left > 0;
+  $('pown').textContent = offset ? `Piano: ${nl(440 * 2 ** (offset / 1200), 1)} Hz` : 'Volg mijn piano';
+  const o = left > 0 ? 0 : med(mid);
+  $('phint').textContent = offset ? 'Je stemt op de hoogte van je eigen piano. Zo verdeel je geen nieuwe spanning over alle snaren.'
+    : left > 0 ? `Staat de hele piano iets te laag of te hoog? Meet nog ${left} ${left === 1 ? 'toon' : 'tonen'} in het midden, dan kun je zijn eigen hoogte volgen.`
+    : Math.abs(o) >= 3 ? `Je piano staat gemiddeld ${nl(Math.abs(o), 1)} cent te ${o < 0 ? 'laag' : 'hoog'}. Voor bijwerken is Volg mijn piano de beste keuze.`
+    : 'Je piano staat gemiddeld goed op 440 Hz.';
+}
+const own = () => Object.keys(got).filter(m => m >= 40 && m <= 88).map(m => got[m]);
+
+function setNote(m, fix) {
+  cur = m; hist = []; cand = null; good = false; if (fix) lock = m;
+  $('lock').textContent = lock ? name(lock) + ' vast' : 'Auto'; $('lock').setAttribute('aria-pressed', !!lock);
+  $('play').disabled = cur == null; paint();
+}
+function tick() {
+  if (!an || tone || ctx.state !== 'running') return;
+  an.getFloatTimeDomainData(buf);
+  const r = analyse(buf, ctx.sampleRate, offset, lock);
+  if (!r) { cand = null; return; }
+  if (r.m !== cur) { // pas wisselen na drie gelijke metingen
+    cand = cand && cand.m === r.m ? { m: r.m, n: cand.n + 1 } : { m: r.m, n: 1 };
+    if (cand.n < 3) return;
+    setNote(r.m);
+  } else cand = null;
+  const c = cents(r.f, target(cur, offset));
+  if (hist.length && Math.abs(c - hist[hist.length - 1]) > 4) hist = []; // er wordt gedraaid
+  hist.push(c); if (hist.length > 5) hist.shift();
+  if (hist.length < 2) return;
+  const v = med(hist); verdict(v);
+  if (hist.length > 3 && Math.max(...hist) - Math.min(...hist) < 2.5) {
+    const raw = Math.round((v + offset) * 10) / 10;
+    if (got[cur] !== raw) { got[cur] = raw; save(); paint(); }
+  }
+}
+function stop() {
+  clearInterval(timer); stream?.getTracks().forEach(t => t.stop()); stream = an = null;
+  wake?.release?.().catch(() => {}); wake = null;
+  $('go').textContent = 'Start luisteren'; wait();
+}
+function context() {
+  ctx ??= new (window.AudioContext || window.webkitAudioContext)();
+  return ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+}
+async function start() {
+  if (starting) return; starting = true;
+  mute(); $('nomic').hidden = true;
+  try {
+    const ready = context();
+    if (!navigator.mediaDevices?.getUserMedia) throw { name: 'NotAllowedError' };
+    const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+    await ready; stream = s;
+    an = ctx.createAnalyser(); an.fftSize = N; ctx.createMediaStreamSource(s).connect(an);
+    s.getTracks()[0].onended = stop;
+    timer = setInterval(tick, 130); $('go').textContent = 'Stop luisteren'; wait();
+    navigator.wakeLock?.request('screen').then(w => { stream ? wake = w : w.release(); }).catch(() => {});
+  } catch (e) {
+    const none = e?.name === 'NotFoundError';
+    $('nt').textContent = none ? 'Geen microfoon gevonden' : 'Microfoon werkt hier niet';
+    $('np').textContent = none ? 'Sluit een microfoon aan en probeer het opnieuw.' : 'Sta de microfoon toe en tik nog eens op Start luisteren. Krijg je geen vraag? Sluit de app helemaal af en open hem opnieuw.';
+    $('nomic').hidden = false;
+    $('nomic').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  }
+  starting = false;
+}
+function mute() { if (!tone) return; tone.g.gain.setTargetAtTime(0, ctx.currentTime, .03); tone.os.forEach(o => o.stop(ctx.currentTime + .2)); tone = null; $('play').textContent = 'Hoor toon'; hist = []; }
+async function play() {
+  if (tone) { mute(); return wait(); }
+  if (cur == null) return;
+  await context().catch(() => {});
+  const g = ctx.createGain(), f1 = target(cur, offset), B = stiff(cur), os = [];
+  g.gain.value = 0; g.gain.setTargetAtTime(.25, ctx.currentTime, .03); g.connect(ctx.destination);
+  for (let p = 1; p <= (cur < 48 ? 12 : cur < 72 ? 5 : 2); p++) {
+    const o = ctx.createOscillator(), a = ctx.createGain();
+    o.frequency.value = part(f1, B, p); a.gain.value = (cur < 48 ? .35 : .7) / p ** .8; o.connect(a).connect(g); o.start(); os.push(o);
+  }
+  tone = { g, os }; $('play').textContent = 'Stop toon'; wait();
+}
+$('go').onclick = () => stream ? stop() : start();
+$('play').onclick = play;
+const step = d => { mute(); setNote(Math.max(21, Math.min(108, (cur ?? 69) + (cur == null ? 0 : d))), true); wait(); };
+$('prev').onclick = () => step(-1); $('next').onclick = () => step(1);
+$('lock').onclick = () => { mute(); if (lock) { lock = null; setNote(cur); } else setNote(cur ?? 69, true); wait(); };
+$('grid').onclick = e => { const b = e.target.closest('button'); if (!b) return; mute(); setNote(+b.dataset.m, true); wait(); scrollTo({ top: 0, behavior: 'smooth' }); };
+const pitch = o => { mute(); offset = o; hist = []; good = false; save(); paint(); wait(); };
+$('p440').onclick = () => pitch(0);
+$('pown').onclick = () => { const a = own(); if (a.length >= 8) pitch(Math.round(med(a) * 10) / 10 || .1); };
+let sure = 0;
+$('wipe').onclick = () => {
+  if (!sure) { $('wipe').textContent = 'Tik nog eens om te wissen'; sure = setTimeout(() => { sure = 0; $('wipe').textContent = 'Wis metingen'; }, 3000); return; }
+  clearTimeout(sure); sure = 0; $('wipe').textContent = 'Wis metingen'; got = {}; pitch(0);
+};
+document.addEventListener('visibilitychange', () => { if (!document.hidden && stream) ctx.resume().catch(() => {}); });
+grid(); setNote(null); wait();
+}
+</script></body></html>

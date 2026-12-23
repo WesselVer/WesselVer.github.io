@@ -16,3 +16,7 @@ Copy an `<article class="card">` block in `index.html`, change the text, and swa
 ```
 
 Keep images under ~500 KB (resize to ~1600 px wide) so the site stays fast & responsive.
+
+## Other pages
+
+- [`piano/`](piano/): Pianostemmer, a piano tuning web app. It stands on its own and is not linked from the portfolio. Live at https://wesselver.github.io/piano/
