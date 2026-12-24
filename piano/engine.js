@@ -121,5 +121,15 @@ const Engine = (() => {
     const f = fit(pk, best.m, best.f0);
     return f ? { m: best.m, f, s: best.s } : null;
   }
-  return { N, analyse, target, stiff, part, cents, tol };
+  // gemeten deeltonen van een klinkende snaar: { 1: Hz, 2: Hz, ... }
+  function partials(x, sr, m, f1) {
+    const pk = peaks(x, sr), out = {};
+    if (pk) for (let p = 1; p <= 8; p++) {
+      const f = part(f1, stiff(m), p);
+      const c = pk.filter(q => Math.abs(cents(q.f, f)) < 25 + 3 * p).sort((a, b) => b.a - a.a)[0];
+      if (c) out[p] = { f: c.f, w: c.w };
+    }
+    return out;
+  }
+  return { N, partials, analyse, target, stiff, part, cents, tol };
 })();

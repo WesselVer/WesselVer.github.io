@@ -2,7 +2,7 @@
 <html lang="nl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pianostemmer</title>
-<meta name="claude:search" content="Pianostemmer in het Nederlands: een tuner die via de microfoon elke pianotoets herkent en met een grote pijl toont of je de stempen naar rechts (hoger) of links (lager) draait. Een overzicht van alle 88 toetsen onthoudt welke tonen afwijken. Crème achtergrond, zware kapitalen en liquid glass. Piano tuner, stemapparaat, tuning app.">
+<meta name="claude:search" content="Pianostemmer in het Nederlands: een tuner die via de microfoon elke pianotoets herkent en met een grote pijl toont of je de stempen naar rechts (hoger) of links (lager) draait. Een zwevingsmeter vergelijkt twee snaren van dezelfde toon en een afvinkbaar stappenplan leidt je erdoorheen. Een overzicht van alle 88 toetsen onthoudt welke tonen afwijken. Crème achtergrond, zware kapitalen en liquid glass. Piano tuner, stemapparaat, tuning app.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Stemmer">
@@ -31,7 +31,10 @@ button:active{transform:scale(.97)}button:disabled{opacity:.5}button:focus-visib
 <style>
 .stage{position:relative;overflow:hidden;background:linear-gradient(var(--paper),#0000 70px),radial-gradient(circle at 8% 8%,light-dark(#8c41928c,#8c419252),#0000 46%),radial-gradient(circle at 96% 38%,light-dark(#469bd780,#469bd740),#0000 40%),radial-gradient(circle at 82% 96%,light-dark(#f2bb4ba6,#f2bb4b3d),#0000 48%),radial-gradient(circle at 6% 84%,light-dark(#e8883c80,#e8883c38),#0000 38%)}
 .in{max-width:560px;margin:auto;padding:20px}
-h1{font-size:18px;line-height:1;margin-bottom:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}h1{font-size:clamp(14px,4.2vw,18px);line-height:1}
+.modes{display:flex;flex:none;border-radius:99px;background:var(--glass-strong)}.modes button{padding:0 13px;font-size:14px}
+#wave{position:absolute;inset:0;width:100%;height:100%;display:none}#wave path{fill:none;stroke:var(--ink);stroke-width:3;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.two .meter{height:56px;border-radius:16px}.two #wave{display:block}.two #zone,.two #dot{display:none}.two #pin{width:min(50vw,196px)}
 #main{border-radius:28px;padding:22px 20px 20px;text-align:center}
 #big{font-size:clamp(36px,11vw,56px);line-height:.98;letter-spacing:-.02em;min-height:1.96em;display:grid;align-content:center;margin-top:6px;text-wrap:balance}
 #sub{min-height:3em;margin-bottom:12px;color:var(--ink);text-wrap:balance}
@@ -51,7 +54,7 @@ h1{font-size:18px;line-height:1;margin-bottom:14px}
 #nomic{border-radius:28px;padding:20px;margin-top:16px}#nomic b{font-size:20px;line-height:1.25;display:block;margin-bottom:6px}#nomic button{margin-top:12px;background:var(--glass-strong)}
 </style>
 <section class="stage"><div class="in">
-<h1>Pianostemmer</h1>
+<div class="top"><h1>Pianostemmer</h1><div class="modes"><button id="mOne" aria-pressed="true">Eén snaar</button><button id="mTwo" aria-pressed="false">Zweving</button></div></div>
 <div class="glass" id="main" data-s="idle">
 <p class="kick" id="kick">Klaar om te luisteren</p>
 <div class="big" id="big" role="status">Sla een toets aan</div>
@@ -60,8 +63,8 @@ h1{font-size:18px;line-height:1;margin-bottom:14px}
 <g id="arrow"><path id="arc" d="M37.8 37.8A88 88 0 0 1 180 63"/><path id="tip" d="M157 74 201 53 192 101Z"/></g>
 <g id="lever"><rect x="89" y="22" width="22" height="78" rx="11" fill="var(--ink)"/><circle cx="100" cy="100" r="42" fill="var(--ink)"/><circle cx="100" cy="100" r="27" fill="var(--paper)"/><rect x="87" y="87" width="26" height="26" rx="4" fill="var(--ink)"/></g></svg>
 <p id="sub">De pijl laat straks zien welke kant de stempen op moet.</p>
-<div class="meter" aria-hidden="true"><i id="zone"></i><i id="dot" hidden></i></div>
-<div class="ends"><span>te laag</span><span>zuiver</span><span>te hoog</span></div>
+<div class="meter" aria-hidden="true"><i id="zone"></i><i id="dot" hidden></i><svg id="wave" viewBox="0 0 100 56" preserveAspectRatio="none"><path id="wl" d=""/></svg></div>
+<div class="ends" id="ends"></div>
 <div class="row"><button class="n" id="prev" aria-label="Halve toon lager">‹</button><button id="lock" aria-pressed="false">Auto</button><button id="play">Hoor toon</button><button class="n" id="next" aria-label="Halve toon hoger">›</button></div>
 <button class="solid" id="go">Start luisteren</button>
 </div>
@@ -76,10 +79,21 @@ small{display:block;font-size:14px;line-height:1.45;color:var(--ink-muted)}
 #grid span{min-height:0;border:0;text-align:center}#grid .x{background:var(--line)}
 #grid [data-s]{background:var(--c);color:var(--on-color);border-color:transparent}#grid .cur{outline:3px solid var(--ink);outline-offset:-1px}
 .key{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-bottom:8px}.key i{display:inline-block;width:12px;height:12px;border-radius:9px;background:var(--c);margin-right:6px}
-ol{margin:0;padding:0 0 44px;list-style:none}li{padding:14px 0;border-top:1px solid var(--line)}li b{display:block;font-size:20px;line-height:1.25}
+h3{margin:28px 0 8px;font-size:20px;line-height:1.25}
+ol{margin:0;padding:0;list-style:none}li{display:grid;grid-template-columns:44px minmax(0,1fr);align-items:start;border-top:1px solid var(--line);padding:12px 0}
+li>button{width:44px;height:44px;padding:0;margin:-6px 0 0 -8px;display:grid;place-items:center}li>button i{width:26px;height:26px;border-radius:99px;border:2px solid var(--ink-muted);display:grid;place-items:center;font:800 15px/1 Archivo,Arial,sans-serif;color:#0000}
+li>button[aria-checked=true]{background:none!important}li>button[aria-checked=true] i{background:var(--green);border-color:var(--green);color:var(--on-color)}
+li b{display:block;font-size:18px;line-height:1.3}li.done b{color:var(--ink-muted);text-decoration:line-through}li p{font-size:16px;line-height:1.5}li .st{font-weight:700;color:var(--plum)}
+li .go{margin-top:8px;border-color:var(--line)}#nextnote{width:100%;border-color:var(--line);margin-bottom:12px}#map{padding-bottom:44px}
 #wipe{border-color:var(--line)}
 </style>
-<section class="wide"><p class="kick" id="count">0 van 88 gemeten</p><h2>Wat moet bij</h2>
+<section class="wide" id="plan"><p class="kick" id="pcount">Stappenplan</p><h2>Zo pak je het aan</h2>
+<p>Tik een stap aan als je hem gedaan hebt.</p>
+<h3>Vooraf</h3><ol id="s1"></ol>
+<h3>Per toon</h3><button id="nextnote"></button><ol id="s2"></ol>
+<h3>Tot slot</h3><ol id="s3"></ol>
+</section>
+<section class="wide" id="map"><p class="kick" id="count">0 van 88 gemeten</p><h2>Wat moet bij</h2>
 <p>Speel eerst rustig alle toetsen langs, zonder te draaien. Alleen de gekleurde tonen buiten groen hoef je bij te werken.</p>
 <div id="grid"></div>
 <div class="key"><span data-s="r"><i></i>te laag: rechtsom</span><span data-s="l"><i></i>te hoog: linksom</span><span data-s="ok"><i></i>goed</span></div>
@@ -87,14 +101,9 @@ ol{margin:0;padding:0 0 44px;list-style:none}li{padding:14px 0;border-top:1px so
 <div class="seg"><button id="p440">A4 = 440 Hz</button><button id="pown">Volg mijn piano</button></div>
 <small id="phint"></small>
 <p style="margin-top:14px"><button id="wipe">Wis metingen</button></p></section>
-<section class="wide"><p class="kick">Per toon</p><h2>Zo werk je bij</h2><ol>
-<li><b>Demp tot je één snaar hoort</b>De meeste tonen hebben drie snaren, de bas één of twee. Klem een viltwig of dempstrip tussen de andere.</li>
-<li><b>Controleer de pen</b>Volg de snaar tot aan zijn pen. Beweegt de meter niet mee bij een klein rukje, stop dan: je zit op de verkeerde pen.</li>
-<li><b>Draai minder dan je denkt</b>De pijl geeft de richting, niet de afstand. Een paar cent is nauwelijks zichtbare beweging. Sla de toets na elk rukje opnieuw aan.</li>
-<li><b>Doe daarna de andere snaren</b>Haal de demping weg en stem ze één voor één gelijk, tot het zweven stopt.</li>
-<li><b>Voorkom schade</b>Gebruik een echte stemsleutel die strak past. Te ver aandraaien kan een snaar laten knappen, dus houd je gezicht uit de lijn van de snaar.</li>
-</ol></section>
-<script src="engine.js"></script>
+
+<script src="engine.js?v=2"></script>
+<script src="beat.js?v=2"></script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -107,8 +116,10 @@ const { N, analyse, target, stiff, part, cents, tol } = Engine;
 // got: gemeten afwijking per toets t.o.v. A4 = 440, offset: eigen stemhoogte in cent
 let got = {}, offset = 0, cur = null, lock = null, hist = [], cand = null, good = false;
 let ctx = null, stream = null, an = null, timer = 0, tone = null, wake = null, buf = new Float32Array(N), starting = false;
-try { const s = JSON.parse(localStorage.getItem('pianostemmer') || '{}'); got = s.got || {}; offset = s.offset || 0; } catch {}
-const save = () => { try { localStorage.setItem('pianostemmer', JSON.stringify({ got, offset })); } catch {} };
+// zwevingsmeter: refs zijn de deeltonen van de snaar die je het laatst alleen hebt gestemd
+let two = false, refs = {}, ring = null, turn = 0, since = 0, done = new Set();
+try { const s = JSON.parse(localStorage.getItem('pianostemmer') || '{}'); got = s.got || {}; offset = s.offset || 0; done = new Set(s.done || []); } catch {}
+const save = () => { try { localStorage.setItem('pianostemmer', JSON.stringify({ got, offset, done: [...done] })); } catch {} };
 const side = (c, m) => Math.abs(c) <= tol(m) ? 'ok' : c < 0 ? 'r' : 'l';
 
 function show(s, kick, big, sub, c) {
@@ -118,9 +129,13 @@ function show(s, kick, big, sub, c) {
   if (c != null) $('dot').style.left = 50 + Math.max(-47, Math.min(47, c * 2)) + '%';
   const t = tol(cur ?? 60); $('zone').style.left = 50 - t * 2 + '%'; $('zone').style.width = t * 4 + '%';
 }
+const okRef = () => { const r = refs[cur]; return r && Math.abs(cents(r.f1, target(cur, offset))) <= tol(cur) + 1 ? r : null; };
 function wait() {
+  wave(null);
   if (tone) return show('idle', name(cur), 'Luister', 'Zo hoort de toon te klinken. Hoor je niets? Zet je iPhone van stil af.');
   if (!stream) return show('idle', lock ? name(lock) + ' staat vast' : 'Klaar om te luisteren', 'Sla een toets aan', 'Tik eerst op Start luisteren en leg je iPhone dicht bij de snaren.');
+  if (two) return show('idle', cur == null ? 'Ik luister' : name(cur) + ': zweving', 'Sla aan en houd vast',
+    cur != null && !okRef() ? 'Stem eerst één snaar tot groen bij Eén snaar. Dan weet ik welke kant de tweede op moet.' : 'Laat twee snaren samen klinken, minstens 3 seconden.');
   show('idle', lock ? name(lock) + ' staat vast' : 'Ik luister', lock ? 'Sla ' + name(lock) + ' aan' : 'Sla een toets aan', 'Speel één toon tegelijk en laat hem uitklinken.');
 }
 function verdict(c) {
@@ -131,6 +146,63 @@ function verdict(c) {
   const how = a < 6 ? 'Een haartje maar.' : a < 16 ? 'Een heel klein stukje.' : a < 40 ? 'In kleine stapjes, steeds opnieuw aanslaan.' : 'Grote afwijking: controleer eerst of toets en pen kloppen.';
   show(c < 0 ? 'r' : 'l', k, c < 0 ? 'Draai rechtsom' : 'Draai linksom', (c < 0 ? 'Met de klok mee: strakker, dus hoger. ' : 'Tegen de klok in: losser, dus lager. ') + how, c);
 }
+function wave(y) {
+  if (!y || y.length < 4) return $('wl').setAttribute('d', '');
+  // haal het uitsterven eruit, zodat alleen de golf overblijft
+  const top = Math.max(...y), l = y.map(v => Math.log(Math.max(v, top * .03))), n = y.length, mx = (n - 1) / 2, my = l.reduce((a, b) => a + b) / n;
+  let a = 0, b = 0; l.forEach((v, i) => { a += (i - mx) * (v - my); b += (i - mx) ** 2; });
+  const z = y.map((v, i) => v / Math.exp(my + a / b * (i - mx))), h = Math.max(1.6, ...z);
+  $('wl').setAttribute('d', 'M' + z.map((v, i) => (100 * i / (n - 1)).toFixed(1) + ' ' + (52 - 46 * v / h).toFixed(1)).join('L'));
+}
+function beat() {
+  const f1 = refs[cur]?.f1 ?? target(cur, offset), ref = okRef(), r = Beat.analyse(ring, ctx.sampleRate, cur, f1, ref?.p);
+  // alleen een aanslag van na het omschakelen telt
+  if (!(r.on > 0) || (ring.length - r.on) / ctx.sampleRate > (performance.now() - since) / 1000) return;
+  if (r.wait) { if (r.sec != null) { wave(null); show('idle', name(cur) + ': zweving', 'Blijf vasthouden', 'Ik luister of de snaren gelijk lopen.'); } return; }
+  wave(r.line);
+  if (r.unclear) return show('idle', name(cur) + ': zweving', 'Sla opnieuw aan', 'Dit kon ik niet goed meten. Houd de toets ingedrukt en draai niet tijdens het klinken.');
+  const a = Math.abs(r.cent), k = `${name(cur)}: ${nl(a, 1)} cent verschil`;
+  if (a <= 1.2) return show('ok', name(cur), 'Snaren gelijk', 'Geen hoorbare zweving. Hoor je hem toch, vertrouw dan je oren.');
+  const speed = r.rate >= .15 ? ` Zweeft ${nl(r.rate, 1)} keer per seconde.` : '';
+  if (!r.sure) return show('idle', k, 'Zweving', (ref ? 'De richting is niet zeker. Meet beide snaren apart.' : 'Stem eerst één snaar tot groen bij Eén snaar, dan geef ik de richting.') + speed);
+  show(r.cent < 0 ? 'r' : 'l', k, r.cent < 0 ? 'Draai rechtsom' : 'Draai linksom', 'Alleen de snaar die je net vrijmaakte.' + speed);
+}
+function setMode(t) {
+  two = t; since = performance.now(); hist = []; good = false; $('main').classList.toggle('two', t);
+  $('mOne').setAttribute('aria-pressed', !t); $('mTwo').setAttribute('aria-pressed', t);
+  $('ends').innerHTML = (t ? ['golf: ongelijk', 'vlak: gelijk'] : ['te laag', 'zuiver', 'te hoog']).map(x => `<span>${x}</span>`).join('');
+  wait();
+}
+const PLAN = {
+  s1: [
+    ['kit', 'Leg je spullen klaar', 'Een echte stemsleutel die strak past, twee viltwiggen of een dempstrip en een lampje. Haal het paneel voor de stempennen weg en zorg dat het stil is.'],
+    ['scan', 'Meet alle toetsen', 'Speel ze één voor één, zonder pedaal en zonder te draaien. Laat elke toon even klinken.', 'scan'],
+    ['pitch', 'Kies de hoogte', 'Staat de hele piano iets te laag of te hoog, kies dan Volg mijn piano. Speel je samen met andere instrumenten, dan is 440 Hz handiger.', 'pitch'],
+  ],
+  s2: [
+    ['n1', 'Demp tot je één snaar hoort', 'Laat bij drie snaren de middelste vrij en demp de buitenste twee. In de bas zijn het er één of twee.'],
+    ['n2', 'Controleer de pen', 'Volg de snaar tot aan zijn pen. Beweegt de meter niet mee bij een heel klein rukje, stop dan: je zit op de verkeerde pen.'],
+    ['n3', 'Stem de eerste snaar tot groen', 'De pijl geeft de richting, niet de afstand. Een haartje is genoeg. Sla na elk rukje opnieuw aan en houd je gezicht uit de lijn van de snaar.', 'one'],
+    ['n4', 'Stem de tweede snaar gelijk', 'Maak één buursnaar vrij. Draai nu alleen aan de pen van die snaar, tot de lijn vlak is. Heeft de toon één snaar, sla dit en de volgende stap dan over.', 'two'],
+    ['n5', 'Stem de derde snaar gelijk', 'Haal de laatste demper weg en doe hetzelfde. De eerste twee laat je met rust.'],
+    ['n6', 'Sla een paar keer stevig aan', 'Zakt de toon weg, werk hem dan nog één keer bij. Blijft hij staan, dan is deze toon klaar.'],
+  ],
+  s3: [
+    ['e1', 'Speel octaven en akkoorden', 'Octaven horen rustig te klinken. Tertsen zweven altijd een beetje, dat hoort zo.'],
+    ['e2', 'Meet over een paar dagen opnieuw', 'Snaren zetten zich nog. Werk alleen bij wat dan weer buiten groen valt.'],
+  ],
+};
+const GO = { scan: 'Naar de meter', pitch: 'Naar de hoogte', one: 'Open Eén snaar', two: 'Open Zweving' };
+function plan() {
+  for (const [id, steps] of Object.entries(PLAN)) $(id).innerHTML = steps.map(([k, t, d, go]) => `<li data-k="${k}"><button role="checkbox" aria-label="${t}"><i>✓</i></button><div><b>${t}</b><p>${d}</p>${go ? `<p class="st" id="st-${go}"></p><button class="go" data-go="${go}">${GO[go]}</button>` : ''}</div></li>`).join('');
+  ticks();
+}
+function ticks() {
+  for (const li of $('plan').querySelectorAll('li')) { const on = done.has(li.dataset.k); li.classList.toggle('done', on); li.firstChild.setAttribute('aria-checked', on); }
+}
+// eerstvolgende toon die nog bij moet, vanuit het midden naar buiten
+const todo = () => Object.keys(got).map(Number).filter(m => side(got[m] - offset, m) !== 'ok').sort((a, b) => (a === cur) - (b === cur) || Math.abs(a - 60) - Math.abs(b - 60));
+const up = () => scrollTo({ top: 0, behavior: 'smooth' });
 function grid() {
   const cells = NAMES.map(n => `<span>${n}</span>`);
   for (let m = 12; m < 120; m++) cells.push(m < 21 || m > 108 ? '<span></span>' : `<button data-m="${m}" class="${NAMES[m % 12][1] ? 'x' : ''}"></button>`);
@@ -148,6 +220,11 @@ function paint() {
   }
   const bad = ks.filter(m => side(got[m] - offset, +m) !== 'ok').length;
   $('count').textContent = ks.length ? `${ks.length} van 88 gemeten: ${bad} bijwerken` : '0 van 88 gemeten';
+  const q = todo(), n = q[0];
+  $('nextnote').disabled = n == null;
+  $('nextnote').textContent = n != null ? `Volgende toon: ${name(n)} (${got[n] - offset > 0 ? '+' : '−'}${nl(Math.abs(got[n] - offset))} cent)` : ks.length ? 'Alle gemeten tonen staan goed' : 'Meet eerst alle toetsen';
+  $('st-scan').textContent = `${ks.length} van 88 gemeten`;
+  $('st-pitch').textContent = offset ? `Nu: je eigen piano, ${nl(440 * 2 ** (offset / 1200), 1)} Hz` : 'Nu: A4 = 440 Hz';
   const mid = own(), left = 8 - mid.length;
   $('p440').setAttribute('aria-pressed', !offset); $('pown').setAttribute('aria-pressed', !!offset);
   $('pown').disabled = !offset && left > 0;
@@ -169,30 +246,42 @@ function tick() {
   if (!an || tone || ctx.state !== 'running') return;
   an.getFloatTimeDomainData(buf);
   const r = analyse(buf, ctx.sampleRate, offset, lock);
-  if (!r) { cand = null; return; }
+  if (!r) { cand = null; return; } // stil: laatste uitslag blijft staan
   if (r.m !== cur) { // pas wisselen na drie gelijke metingen
     cand = cand && cand.m === r.m ? { m: r.m, n: cand.n + 1 } : { m: r.m, n: 1 };
     if (cand.n < 3) return;
     setNote(r.m);
   } else cand = null;
+  if (two) { if (ring && turn++ % 3 === 0) beat(); return; }
   const c = cents(r.f, target(cur, offset));
   if (hist.length && Math.abs(c - hist[hist.length - 1]) > 4) hist = []; // er wordt gedraaid
   hist.push(c); if (hist.length > 5) hist.shift();
   if (hist.length < 2) return;
   const v = med(hist); verdict(v);
   if (hist.length > 3 && Math.max(...hist) - Math.min(...hist) < 2.5) {
+    refs[cur] = { f1: r.f, p: Engine.partials(buf, ctx.sampleRate, cur, r.f) };
     const raw = Math.round((v + offset) * 10) / 10;
     if (got[cur] !== raw) { got[cur] = raw; save(); paint(); }
   }
 }
 function stop() {
-  clearInterval(timer); stream?.getTracks().forEach(t => t.stop()); stream = an = null;
+  clearInterval(timer); stream?.getTracks().forEach(t => t.stop()); stream = an = ring = null;
   wake?.release?.().catch(() => {}); wake = null;
   $('go').textContent = 'Start luisteren'; wait();
 }
 function context() {
   ctx ??= new (window.AudioContext || window.webkitAudioContext)();
   return ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+}
+// laatste 4 seconden geluid, alleen in het geheugen
+async function record(src) {
+  try {
+    if (!record.ok) { await ctx.audioWorklet.addModule('recorder.js?v=2'); record.ok = true; }
+    if (!stream) return;
+    const w = new AudioWorkletNode(ctx, 'recorder', { numberOfOutputs: 1 }), b = ring = new Float32Array(Math.round(ctx.sampleRate * 4 / 2048) * 2048);
+    w.port.onmessage = e => { b.copyWithin(0, 2048); b.set(e.data, b.length - 2048); };
+    src.connect(w).connect(ctx.destination);
+  } catch { ring = null; }
 }
 async function start() {
   if (starting) return; starting = true;
@@ -202,7 +291,7 @@ async function start() {
     if (!navigator.mediaDevices?.getUserMedia) throw { name: 'NotAllowedError' };
     const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
     await ready; stream = s;
-    an = ctx.createAnalyser(); an.fftSize = N; ctx.createMediaStreamSource(s).connect(an);
+    an = ctx.createAnalyser(); an.fftSize = N; const src = ctx.createMediaStreamSource(s); src.connect(an); record(src);
     s.getTracks()[0].onended = stop;
     timer = setInterval(tick, 130); $('go').textContent = 'Stop luisteren'; wait();
     navigator.wakeLock?.request('screen').then(w => { stream ? wake = w : w.release(); }).catch(() => {});
@@ -243,6 +332,19 @@ $('wipe').onclick = () => {
   clearTimeout(sure); sure = 0; $('wipe').textContent = 'Wis metingen'; got = {}; pitch(0);
 };
 document.addEventListener('visibilitychange', () => { if (!document.hidden && stream) ctx.resume().catch(() => {}); });
-grid(); setNote(null); wait();
+$('mOne').onclick = () => { mute(); setMode(false); };
+$('mTwo').onclick = () => { mute(); setMode(true); };
+$('nextnote').onclick = () => { const m = todo()[0]; if (m == null) return; for (const [k] of PLAN.s2) done.delete(k); save(); ticks(); mute(); setNote(m, true); setMode(false); };
+$('plan').onclick = e => {
+  const g = e.target.closest('[data-go]'), li = e.target.closest('li');
+  if (g) {
+    mute();
+    if (g.dataset.go === 'pitch') return $('p440').scrollIntoView({ block: 'center', behavior: 'smooth' });
+    if (g.dataset.go === 'scan') { lock = null; setNote(cur); }
+    setMode(g.dataset.go === 'two'); return up();
+  }
+  if (li) { const k = li.dataset.k; done.has(k) ? done.delete(k) : done.add(k); save(); ticks(); }
+};
+plan(); grid(); setNote(null); setMode(false);
 }
 </script></body></html>
